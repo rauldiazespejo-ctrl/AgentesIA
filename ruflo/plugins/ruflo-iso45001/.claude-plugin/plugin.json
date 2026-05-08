@@ -1,0 +1,86 @@
+{
+  "name": "ruflo-iso45001",
+  "description": "ISO 45001:2018 Occupational Health & Safety Management System compliance analyzer. Upload documents (legal matrix, procedures, risk assessments), analyze gaps against current ISO 45001 requirements, and auto-update parameters to achieve full compliance as of May 2026.",
+  "version": "1.0.0",
+  "author": {
+    "name": "ruvnet",
+    "url": "https://github.com/ruvnet"
+  },
+  "homepage": "https://github.com/ruvnet/ruflo",
+  "license": "MIT",
+  "keywords": [
+    "ruflo",
+    "iso45001",
+    "iso-45001",
+    "ohsms",
+    "occupational-health-safety",
+    "compliance",
+    "audit",
+    "legal-matrix",
+    "gap-analysis",
+    "risk-assessment",
+    "sst",
+    "seguridad-laboral",
+    "norma-iso",
+    "mcp"
+  ],
+  "commands": [
+    {
+      "name": "iso45001-analyze",
+      "description": "Analyze a document against ISO 45001:2018 requirements",
+      "file": "commands/analyze.md"
+    },
+    {
+      "name": "iso45001-gap",
+      "description": "Run a full gap analysis comparing current documents to ISO 45001 clauses",
+      "file": "commands/gap-analysis.md"
+    },
+    {
+      "name": "iso45001-update",
+      "description": "Auto-update legal matrix or procedure to incorporate missing ISO 45001 requirements",
+      "file": "commands/update-matrix.md"
+    },
+    {
+      "name": "iso45001-report",
+      "description": "Generate a full ISO 45001 compliance audit report",
+      "file": "commands/report.md"
+    },
+    {
+      "name": "iso45001-requirements",
+      "description": "List all ISO 45001:2018 requirements for a specific clause",
+      "file": "commands/requirements.md"
+    }
+  ],
+  "agents": [
+    {
+      "name": "iso45001-document-analyzer",
+      "file": "agents/document-analyzer.md"
+    },
+    {
+      "name": "iso45001-gap-detector",
+      "file": "agents/gap-detector.md"
+    },
+    {
+      "name": "iso45001-compliance-updater",
+      "file": "agents/compliance-updater.md"
+    },
+    {
+      "name": "iso45001-legal-matrix-agent",
+      "file": "agents/legal-matrix-agent.md"
+    }
+  ],
+  "skills": [
+    {
+      "name": "iso45001-parse-document",
+      "file": "skills/parse-document.md"
+    },
+    {
+      "name": "iso45001-check-clause",
+      "file": "skills/check-clause.md"
+    },
+    {
+      "name": "iso45001-update-requirement",
+      "file": "skills/update-requirement.md"
+    }
+  ]
+}

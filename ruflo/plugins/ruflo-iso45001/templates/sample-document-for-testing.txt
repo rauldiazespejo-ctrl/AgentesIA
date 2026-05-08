@@ -1,0 +1,52 @@
+POLÍTICA DE SEGURIDAD Y SALUD EN EL TRABAJO
+Empresa: Mi Organización S.A.S.
+Versión: 1.0
+Fecha: Enero 2025
+
+La alta dirección de Mi Organización S.A.S. se compromete a proporcionar condiciones de trabajo seguras y saludables para todos los trabajadores, contratistas y visitantes.
+
+COMPROMISOS:
+- Cumplir con los requisitos legales aplicables en materia de SST
+- Identificar los peligros y evaluar los riesgos laborales
+- Implementar controles para eliminar o reducir los riesgos
+- Promover la participación de los trabajadores en el sistema de gestión SST
+- Mejorar continuamente el desempeño en SST
+
+MATRIZ LEGAL SST
+Norma: Decreto 1072 de 2015
+Tipo: Decreto
+Tema: Sistema de Gestión de la Seguridad y Salud en el Trabajo
+Estado: Cumplimiento parcial
+Responsable: Coordinador SST
+
+Norma: Resolución 0312 de 2019
+Tipo: Resolución
+Tema: Estándares mínimos del SGSST
+Estado: En implementación
+
+IDENTIFICACIÓN DE PELIGROS
+Se han identificado los siguientes peligros en las instalaciones:
+- Peligros físicos: ruido, iluminación deficiente
+- Peligros ergonómicos: posturas inadecuadas, levantamiento de cargas
+- Peligros locativos: pisos húmedos, escaleras sin pasamanos
+
+EVALUACIÓN DE RIESGOS
+Se aplica la metodología GTC 45 para la evaluación de riesgos.
+Probabilidad y consecuencia son evaluadas para cada peligro identificado.
+Nivel de riesgo: Alto, Medio, Bajo.
+
+PLAN DE EMERGENCIAS
+Se cuenta con brigada de emergencias capacitada.
+Se realizan simulacros de evacuación periódicamente.
+Puntos de encuentro definidos en cada área.
+Primeros auxilios disponibles en cada piso.
+
+CAPACITACIÓN
+Se realizan inducciones a todos los trabajadores nuevos.
+Plan de capacitación anual en temas de SST.
+Registros de asistencia a capacitaciones.
+
+INVESTIGACIÓN DE INCIDENTES
+Todos los incidentes y accidentes son reportados e investigados.
+Se aplica análisis de causa raíz para determinar causas.
+Se implementan acciones correctivas para prevenir recurrencia.
