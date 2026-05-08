@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISO 45001 – Gestión de Respaldos de Auditoría</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --primary-light: #e8f0fe;
+      --success: #057a55;
+      --success-light: #def7ec;
+      --warning: #c27803;
+      --warning-light: #fdf6b2;
+      --danger: #c81e1e;
+      --danger-light: #fde8e8;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --sidebar-w: 320px;
+      --header-h: 64px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      height: var(--header-h);
+      background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .header-logo {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; color: white;
+    }
+    .header-title { color: white; }
+    .header-title h1 { font-size: 16px; font-weight: 700; }
+    .header-title p { font-size: 11px; opacity: 0.8; }
+    .header-spacer { flex: 1; }
+    .header-badge {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .org-setup-btn {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .org-setup-btn:hover { background: rgba(255,255,255,0.3); }
+
+    /* ── Layout ── */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    aside {
+      width: var(--sidebar-w);
+      background: white;
+      border-right: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sidebar-search {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .sidebar-search input:focus { border-color: var(--primary); }
+    .sidebar-stats {
+      padding: 10px 16px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      gap: 12px;
+    }
+    .stat-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .stat-pill.total { background: var(--primary-light); color: var(--primary-dark); }
+    .stat-pill.done { background: var(--success-light); color: var(--success); }
+    .stat-pill.signed { background: var(--warning-light); color: var(--warning); }
+
+    .req-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .req-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .req-item:hover { background: var(--gray-50); border-color: var(--gray-200); }
+    .req-item.active { background: var(--primary-light); border-color: var(--primary); }
+    .req-item-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .clause-badge {
+      background: var(--primary);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .req-item.active .clause-badge { background: var(--primary-dark); }
+    .req-title { font-size: 12px; font-weight: 600; color: var(--gray-800); line-height: 1.3; }
+    .req-item.active .req-title { color: var(--primary-dark); }
+    .req-status-row { display: flex; gap: 6px; align-items: center; }
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--gray-300);
+    }
+    .status-dot.drafted { background: var(--warning); }
+    .status-dot.signed { background: var(--success); }
+    .status-label { font-size: 10px; color: var(--gray-500); }
+
+    /* ── Main Content ── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Welcome Screen ── */
+    .welcome-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+    .welcome-icon {
+      width: 80px; height: 80px;
+      background: var(--primary-light);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin-bottom: 24px;
+    }
+    .welcome-screen h2 { font-size: 24px; font-weight: 700; color: var(--gray-800); margin-bottom: 12px; }
+    .welcome-screen p { font-size: 14px; color: var(--gray-500); max-width: 480px; line-height: 1.6; }
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+      max-width: 600px;
+    }
+    .welcome-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .welcome-card .wc-icon { font-size: 28px; margin-bottom: 8px; }
+    .welcome-card h3 { font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 4px; }
+    .welcome-card p { font-size: 11px; color: var(--gray-500); }
+
+    /* ── Document Editor ── */
+    .editor-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .editor-toolbar {
+      padding: 12px 20px;
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .editor-toolbar h2 { font-size: 15px; font-weight: 700; color: var(--gray-800); flex: 1; }
+    .toolbar-clause {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #046c4e; }
+    .btn-outline {
+      background: white;
+      color: var(--gray-700);
+      border: 1px solid var(--gray-300);
+    }
+    .btn-outline:hover { background: var(--gray-50); border-color: var(--gray-400); }
+    .btn-warning { background: #d97706; color: white; }
+    .btn-warning:hover { background: #b45309; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #9b1c1c; }
+
+    .editor-content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    .editor-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .editor-tabs {
+      display: flex;
+      background: var(--gray-100);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 20px;
+    }
+    .editor-tab {
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-500);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .editor-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .editor-tab:hover:not(.active) { color: var(--gray-700); }
+
+    .tab-content { display: none; flex: 1; overflow: hidden; }
+    .tab-content.active { display: flex; flex-direction: column; flex: 1; }
+
+    textarea.doc-editor {
+      flex: 1;
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      border: none;
+      outline: none;
+      resize: none;
+      background: white;
+      color: var(--gray-800);
+    }
+
+    /* ── Info Panel ── */
+    .info-panel {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .info-section { margin-bottom: 20px; }
+    .info-section h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gray-500);
+      margin-bottom: 10px;
+    }
+    .backup-list { list-style: none; }
+    .backup-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--gray-50);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--gray-700);
+      line-height: 1.4;
+    }
+    .backup-list li::before {
+      content: '📋';
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .desc-text {
+      font-size: 13px;
+      color: var(--gray-600);
+      line-height: 1.6;
+      background: var(--primary-light);
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+    }
+
+    /* ── Signature Panel ── */
+    .sig-panel {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .sig-form { display: flex; flex-direction: column; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 11px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-group input, .form-group select {
+      padding: 8px 10px;
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+
+    .sig-canvas-wrap {
+      border: 2px dashed var(--gray-300);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      background: white;
+    }
+    .sig-canvas-wrap canvas {
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .sig-canvas-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      color: var(--gray-400);
+      pointer-events: none;
+      text-align: center;
+    }
+    .sig-canvas-label.hidden { display: none; }
+
+    .sig-actions { display: flex; gap: 8px; }
+
+    .existing-sigs { margin-top: 16px; }
+    .sig-card {
+      background: var(--success-light);
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .sig-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .sig-check { color: var(--success); font-size: 16px; }
+    .sig-name { font-size: 13px; font-weight: 600; color: var(--gray-800); }
+    .sig-meta { font-size: 11px; color: var(--gray-500); }
+    .sig-img { max-width: 200px; border: 1px solid var(--gray-200); border-radius: 4px; margin-top: 8px; background: white; }
+
+    /* ── References Panel ── */
+    .ref-panel {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .upload-zone {
+      border: 2px dashed var(--gray-300);
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+    .upload-zone:hover { border-color: var(--primary); background: var(--primary-light); }
+    .upload-zone.drag-over { border-color: var(--primary); background: var(--primary-light); }
+    .upload-zone p { font-size: 13px; color: var(--gray-500); margin-top: 8px; }
+    .upload-zone .upload-icon { font-size: 32px; }
+    .ref-file-list { display: flex; flex-direction: column; gap: 8px; }
+    .ref-file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+    }
+    .ref-file-icon { font-size: 20px; }
+    .ref-file-info { flex: 1; }
+    .ref-file-name { font-size: 12px; font-weight: 600; color: var(--gray-700); }
+    .ref-file-meta { font-size: 11px; color: var(--gray-400); }
+
+    /* ── Org Setup Modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      display: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      width: 520px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--gray-500); margin-bottom: 20px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+    /* ── Toast ── */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      animation: slideIn 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 320px;
+    }
+    .toast.success { background: var(--success); color: white; }
+    .toast.error { background: var(--danger); color: white; }
+    .toast.info { background: var(--primary); color: white; }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ── Progress Bar ── */
+    .progress-bar-wrap {
+      height: 4px;
+      background: var(--gray-200);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #60a5fa);
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gray-400); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      aside { width: 260px; }
+      .welcome-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="header-logo">45</div>
+  <div class="header-title">
+    <h1>ISO 45001 – Gestión de Respaldos de Auditoría</h1>
+    <p>Sistema de Seguridad y Salud en el Trabajo · Chile</p>
+  </div>
+  <div class="header-spacer"></div>
+  <span class="header-badge" id="orgNameBadge">Sin organización</span>
+  <button class="org-setup-btn" onclick="openOrgModal()">⚙ Configurar Organización</button>
+</header>
+
+<!-- App Body -->
+<div class="app-body">
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="sidebar-search">
+      <input type="text" id="searchInput" placeholder="Buscar cláusula o requisito..." oninput="filterRequirements()" />
+    </div>
+    <div class="sidebar-stats">
+      <span class="stat-pill total" id="statTotal">0 requisitos</span>
+      <span class="stat-pill done" id="statDone">0 redactados</span>
+      <span class="stat-pill signed" id="statSigned">0 firmados</span>
+    </div>
+    <div class="req-list" id="reqList"></div>
+  </aside>
+
+  <!-- Main -->
+  <main id="mainContent">
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-icon">📋</div>
+      <h2>Sistema de Gestión de Respaldos ISO 45001</h2>
+      <p>Selecciona un requisito de la lista para comenzar a redactar el respaldo de auditoría correspondiente. Todos los documentos incluyen plantillas basadas en la normativa chilena vigente.</p>
+      <div class="welcome-grid">
+        <div class="welcome-card">
+          <div class="wc-icon">📝</div>
+          <h3>Redacción Asistida</h3>
+          <p>Plantillas pre-cargadas con normativa chilena (Ley 16.744, DS 40, DS 594)</p>
+        </div>
+        <div class="welcome-card">
+          <div class="wc-icon">✍️</div>
+          <h3>Firma Digital</h3>
+          <p>Firma manuscrita digital con registro de firmante, cargo y RUT</p>
+        </div>
+        <div class="welcome-card">
+          <div class="wc-icon">📁</div>
+          <h3>Documentos de Referencia</h3>
+          <p>Carga documentos del año anterior para usar como base</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editor Area (hidden initially) -->
+    <div class="editor-area" id="editorArea" style="display:none;">
+      <div class="editor-toolbar">
+        <span class="toolbar-clause" id="toolbarClause">Cláusula</span>
+        <h2 id="toolbarTitle">Título del Requisito</h2>
+        <button class="btn btn-outline" onclick="loadTemplate()">↺ Cargar Plantilla</button>
+        <button class="btn btn-outline" onclick="generateFromOrg()">✨ Generar con Datos Org.</button>
+        <button class="btn btn-primary" onclick="saveDocument()">💾 Guardar</button>
+        <button class="btn btn-success" onclick="exportDocument()">⬇ Exportar</button>
+      </div>
+
+      <div class="editor-content">
+        <!-- Left: Editor Tabs -->
+        <div class="editor-panel" style="flex: 3; border-right: 1px solid var(--gray-200);">
+          <div class="editor-tabs">
+            <div class="editor-tab active" onclick="switchTab('edit')">✏️ Redactar</div>
+            <div class="editor-tab" onclick="switchTab('info')">ℹ️ Información</div>
+            <div class="editor-tab" onclick="switchTab('refs')">📁 Referencias</div>
+          </div>
+
+          <!-- Edit Tab -->
+          <div class="tab-content active" id="tab-edit">
+            <textarea class="doc-editor" id="docEditor" placeholder="Selecciona una plantilla o comienza a redactar el documento..."></textarea>
+          </div>
+
+          <!-- Info Tab -->
+          <div class="tab-content" id="tab-info">
+            <div class="info-panel">
+              <div class="info-section">
+                <h3>Descripción del Requisito</h3>
+                <p class="desc-text" id="infoDesc"></p>
+              </div>
+              <div class="info-section">
+                <h3>Respaldos Requeridos</h3>
+                <ul class="backup-list" id="infoBackups"></ul>
+              </div>
+              <div class="info-section">
+                <h3>Normativa Chilena Aplicable</h3>
+                <ul class="backup-list">
+                  <li>Ley 16.744 – Accidentes del Trabajo y Enfermedades Profesionales</li>
+                  <li>DS 40 – Reglamento sobre Prevención de Riesgos Profesionales</li>
+                  <li>DS 594 – Condiciones Sanitarias y Ambientales en Lugares de Trabajo</li>
+                  <li>DS 76 – Empresas Contratistas y Subcontratistas</li>
+                  <li>Ley 21.643 – Ley Karin (Acoso Laboral y Sexual)</li>
+                  <li>Circular 3767 SUSESO – Sistema de Gestión SST</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- References Tab -->
+          <div class="tab-content" id="tab-refs">
+            <div class="ref-panel">
+              <h3 style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--gray-700);">Documentos de Referencia (Año Anterior)</h3>
+              <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📂</div>
+                <p>Haz clic o arrastra archivos del año anterior</p>
+                <p style="font-size:11px;margin-top:4px;">PDF, Word, Excel, TXT</p>
+              </div>
+              <input type="file" id="fileInput" style="display:none" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt" onchange="uploadFiles(event)" />
+              <div class="ref-file-list" id="refFileList">
+                <p style="font-size:12px;color:var(--gray-400);text-align:center;padding:20px;">No hay documentos de referencia cargados</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Signature Panel -->
+        <div class="editor-panel" style="flex: 2; max-width: 340px;">
+          <div class="editor-tabs">
+            <div class="editor-tab active">✍️ Firma Digital</div>
+          </div>
+          <div class="tab-content active">
+            <div class="sig-panel">
+              <div class="sig-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="sigName" placeholder="Juan Pérez González" />
+                  </div>
+                  <div class="form-group">
+                    <label>RUT</label>
+                    <input type="text" id="sigRut" placeholder="12.345.678-9" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Cargo</label>
+                  <select id="sigRole">
+                    <option value="">Seleccionar cargo...</option>
+                    <option>Gerente General</option>
+                    <option>Gerente de Operaciones</option>
+                    <option>Prevencionista de Riesgos</option>
+                    <option>Jefe de Recursos Humanos</option>
+                    <option>Jefe de Área</option>
+                    <option>Supervisor de Seguridad</option>
+                    <option>Presidente CPHS</option>
+                    <option>Secretario CPHS</option>
+                    <option>Representante de Trabajadores</option>
+                    <option>Auditor Interno</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Firma Manuscrita Digital</label>
+                  <div class="sig-canvas-wrap">
+                    <canvas id="sigCanvas" width="300" height="120"></canvas>
+                    <div class="sig-canvas-label" id="sigCanvasLabel">Firma aquí con el mouse o dedo</div>
+                  </div>
+                </div>
+
+                <div class="sig-actions">
+                  <button class="btn btn-outline" onclick="clearSignature()" style="flex:1;">🗑 Limpiar</button>
+                  <button class="btn btn-success" onclick="applySignature()" style="flex:2;">✅ Aplicar Firma</button>
+                </div>
+              </div>
+
+              <div class="existing-sigs" id="existingSigs"></div>
+
+              <div style="margin-top:16px;padding:12px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200);">
+                <p style="font-size:11px;color:var(--gray-500);line-height:1.5;">
+                  <strong>Nota legal:</strong> La firma digital registra nombre, RUT, cargo, fecha/hora y dirección IP del firmante. Para validez legal completa en Chile, considere complementar con firma electrónica avanzada (FEA) según Ley 19.799.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Org Setup Modal -->
+<div class="modal-overlay" id="orgModal">
+  <div class="modal">
+    <h2>⚙️ Configurar Organización</h2>
+    <p>Ingresa los datos de tu organización para pre-llenar automáticamente los documentos.</p>
+    <div class="modal-grid">
+      <div class="form-group" style="grid-column: 1/-1;">
+        <label>Nombre de la Empresa</label>
+        <input type="text" id="orgName" placeholder="Empresa Ejemplo S.A." />
+      </div>
+      <div class="form-group">
+        <label>RUT Empresa</label>
+        <input type="text" id="orgRut" placeholder="76.123.456-7" />
+      </div>
+      <div class="form-group">
+        <label>Año del Período</label>
+        <input type="text" id="orgYear" placeholder="2025" value="2025" />
+      </div>
+      <div class="form-group">
+        <label>Responsable SST</label>
+        <input type="text" id="orgResponsable" placeholder="Nombre del Prevencionista" />
+      </div>
+      <div class="form-group">
+        <label>Gerente General</label>
+        <input type="text" id="orgGerente" placeholder="Nombre del Gerente" />
+      </div>
+      <div class="form-group">
+        <label>Mutualidad</label>
+        <select id="orgMutualidad">
+          <option>ACHS</option>
+          <option>IST</option>
+          <option>Mutual de Seguridad</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Rubro / Sector</label>
+        <input type="text" id="orgRubro" placeholder="Construcción, Minería, etc." />
+      </div>
+      <div class="form-group" style="grid-column: 1/-1;">
+        <label>Dirección</label>
+        <input type="text" id="orgDireccion" placeholder="Av. Ejemplo 123, Santiago" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeOrgModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveOrgData()">💾 Guardar Configuración</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+const API = '';
+let requirements = [];
+let currentReq = null;
+let currentDocId = null;
+let orgData = JSON.parse(localStorage.getItem('iso45001_org') || '{}');
+let docState = {}; // requirementId -> { docId, content, signed }
+let sigCanvas, sigCtx, isDrawing = false;
+let referenceFiles = [];
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadRequirements();
+  initSignatureCanvas();
+  updateOrgBadge();
+  setupDragDrop();
+  if (orgData.NOMBRE_EMPRESA) {
+    document.getElementById('orgName').value = orgData.NOMBRE_EMPRESA || '';
+    document.getElementById('orgRut').value = orgData.RUT_EMPRESA || '';
+    document.getElementById('orgYear').value = orgData.AÑO || '2025';
+    document.getElementById('orgResponsable').value = orgData.NOMBRE_RESPONSABLE || '';
+    document.getElementById('orgGerente').value = orgData.GERENTE || '';
+    document.getElementById('orgRubro').value = orgData.RUBRO || '';
+    document.getElementById('orgDireccion').value = orgData.DIRECCION || '';
+  }
+});
+
+async function loadRequirements() {
+  try {
+    const res = await fetch(`${API}/api/requirements`);
+    requirements = await res.json();
+    renderRequirementList(requirements);
+    updateStats();
+  } catch(e) {
+    showToast('Error al cargar requisitos', 'error');
+  }
+}
+
+function renderRequirementList(reqs) {
+  const list = document.getElementById('reqList');
+  list.innerHTML = '';
+  reqs.forEach(req => {
+    const state = docState[req.id] || {};
+    const div = document.createElement('div');
+    div.className = `req-item${currentReq?.id === req.id ? ' active' : ''}`;
+    div.id = `req-item-${req.id}`;
+    div.onclick = () => selectRequirement(req);
+    const statusClass = state.signed ? 'signed' : (state.content ? 'drafted' : '');
+    const statusLabel = state.signed ? 'Firmado' : (state.content ? 'Redactado' : 'Pendiente');
+    div.innerHTML = `
+      <div class="req-item-header">
+        <span class="clause-badge">Cl. ${req.clause}</span>
+        <span class="req-title">${req.title}</span>
+      </div>
+      <div class="req-status-row">
+        <div class="status-dot ${statusClass}"></div>
+        <span class="status-label">${statusLabel}</span>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function filterRequirements() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = requirements.filter(r =>
+    r.title.toLowerCase().includes(q) ||
+    r.clause.includes(q) ||
+    r.description.toLowerCase().includes(q)
+  );
+  renderRequirementList(filtered);
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = `${requirements.length} requisitos`;
+  const drafted = Object.values(docState).filter(d => d.content).length;
+  const signed = Object.values(docState).filter(d => d.signed).length;
+  document.getElementById('statDone').textContent = `${drafted} redactados`;
+  document.getElementById('statSigned').textContent = `${signed} firmados`;
+}
+
+// ─── Requirement Selection ────────────────────────────────────────────────────
+function selectRequirement(req) {
+  currentReq = req;
+  currentDocId = null;
+
+  // Update sidebar active state
+  document.querySelectorAll('.req-item').forEach(el => el.classList.remove('active'));
+  const item = document.getElementById(`req-item-${req.id}`);
+  if (item) item.classList.add('active');
+
+  // Show editor
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('editorArea').style.display = 'flex';
+
+  // Update toolbar
+  document.getElementById('toolbarClause').textContent = `Cláusula ${req.clause}`;
+  document.getElementById('toolbarTitle').textContent = req.title;
+
+  // Update info tab
+  document.getElementById('infoDesc').textContent = req.description;
+  const backupList = document.getElementById('infoBackups');
+  backupList.innerHTML = req.requiredBackups.map(b => `<li>${b}</li>`).join('');
+
+  // Load existing content or template
+  const state = docState[req.id];
+  if (state && state.content) {
+    document.getElementById('docEditor').value = state.content;
+    currentDocId = state.docId;
+    renderExistingSignatures(state.signatures || []);
+  } else {
+    document.getElementById('docEditor').value = '';
+    renderExistingSignatures([]);
+  }
+
+  switchTab('edit');
+}
+
+// ─── Template & Generation ────────────────────────────────────────────────────
+function loadTemplate() {
+  if (!currentReq) return;
+  if (document.getElementById('docEditor').value.trim() &&
+      !confirm('¿Reemplazar el contenido actual con la plantilla?')) return;
+  document.getElementById('docEditor').value = currentReq.template;
+  showToast('Plantilla cargada', 'info');
+}
+
+async function generateFromOrg() {
+  if (!currentReq) return;
+  if (!orgData.NOMBRE_EMPRESA) {
+    openOrgModal();
+    showToast('Configura primero los datos de la organización', 'info');
+    return;
+  }
+  try {
+    const res = await fetch(`${API}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requirementId: currentReq.id, orgData })
+    });
+    const data = await res.json();
+    document.getElementById('docEditor').value = data.content;
+    showToast('Documento generado con datos de la organización', 'success');
+  } catch(e) {
+    showToast('Error al generar documento', 'error');
+  }
+}
+
+// ─── Save & Export ────────────────────────────────────────────────────────────
+async function saveDocument() {
+  if (!currentReq) return;
+  const content = document.getElementById('docEditor').value;
+  if (!content.trim()) { showToast('El documento está vacío', 'error'); return; }
+
+  try {
+    let res, data;
+    if (currentDocId) {
+      res = await fetch(`${API}/api/documents/${currentDocId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content, metadata: { orgData } })
+      });
+    } else {
+      res = await fetch(`${API}/api/documents`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requirementId: currentReq.id, content, metadata: { orgData } })
+      });
+    }
+    data = await res.json();
+    currentDocId = data.id;
+    docState[currentReq.id] = {
+      docId: data.id,
+      content,
+      signed: data.signed,
+      signatures: data.signatures || []
+    };
+    renderRequirementList(requirements);
+    updateStats();
+    showToast('Documento guardado correctamente', 'success');
+  } catch(e) {
+    showToast('Error al guardar documento', 'error');
+  }
+}
+
+async function exportDocument() {
+  if (!currentDocId) {
+    await saveDocument();
+    if (!currentDocId) return;
+  }
+  window.open(`${API}/api/documents/${currentDocId}/export`, '_blank');
+  showToast('Exportando documento...', 'info');
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.editor-tabs .editor-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['edit','info','refs'][i] === tab);
+  });
+  document.querySelectorAll('#tab-edit, #tab-info, #tab-refs').forEach(el => {
+    el.classList.remove('active');
+  });
+  document.getElementById(`tab-${tab}`).classList.add('active');
+}
+
+// ─── Signature Canvas ─────────────────────────────────────────────────────────
+function initSignatureCanvas() {
+  sigCanvas = document.getElementById('sigCanvas');
+  sigCtx = sigCanvas.getContext('2d');
+  sigCtx.strokeStyle = '#1a56db';
+  sigCtx.lineWidth = 2;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+
+  const getPos = (e) => {
+    const rect = sigCanvas.getBoundingClientRect();
+    const scaleX = sigCanvas.width / rect.width;
+    const scaleY = sigCanvas.height / rect.height;
+    if (e.touches) {
+      return {
+        x: (e.touches[0].clientX - rect.left) * scaleX,
+        y: (e.touches[0].clientY - rect.top) * scaleY
+      };
+    }
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  };
+
+  sigCanvas.addEventListener('mousedown', e => {
+    isDrawing = true;
+    const pos = getPos(e);
+    sigCtx.beginPath();
+    sigCtx.moveTo(pos.x, pos.y);
+    document.getElementById('sigCanvasLabel').classList.add('hidden');
+  });
+  sigCanvas.addEventListener('mousemove', e => {
+    if (!isDrawing) return;
+    const pos = getPos(e);
+    sigCtx.lineTo(pos.x, pos.y);
+    sigCtx.stroke();
+  });
+  sigCanvas.addEventListener('mouseup', () => { isDrawing = false; });
+  sigCanvas.addEventListener('mouseleave', () => { isDrawing = false; });
+
+  // Touch support
+  sigCanvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    isDrawing = true;
+    const pos = getPos(e);
+    sigCtx.beginPath();
+    sigCtx.moveTo(pos.x, pos.y);
+    document.getElementById('sigCanvasLabel').classList.add('hidden');
+  });
+  sigCanvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!isDrawing) return;
+    const pos = getPos(e);
+    sigCtx.lineTo(pos.x, pos.y);
+    sigCtx.stroke();
+  });
+  sigCanvas.addEventListener('touchend', () => { isDrawing = false; });
+}
+
+function clearSignature() {
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  document.getElementById('sigCanvasLabel').classList.remove('hidden');
+}
+
+async function applySignature() {
+  const name = document.getElementById('sigName').value.trim();
+  const rut = document.getElementById('sigRut').value.trim();
+  const role = document.getElementById('sigRole').value;
+
+  if (!name || !rut || !role) {
+    showToast('Completa nombre, RUT y cargo antes de firmar', 'error');
+    return;
+  }
+
+  // Check if canvas has drawing
+  const imageData = sigCtx.getImageData(0, 0, sigCanvas.width, sigCanvas.height);
+  const hasDrawing = imageData.data.some((v, i) => i % 4 === 3 && v > 0);
+  if (!hasDrawing) {
+    showToast('Dibuja tu firma en el recuadro', 'error');
+    return;
+  }
+
+  // Save document first if needed
+  if (!currentDocId) {
+    await saveDocument();
+    if (!currentDocId) return;
+  }
+
+  const signatureData = sigCanvas.toDataURL('image/png');
+
+  try {
+    const res = await fetch(`${API}/api/documents/${currentDocId}/sign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ signerName: name, signerRole: role, signerRut: rut, signatureData })
+    });
+    const data = await res.json();
+
+    // Update state
+    docState[currentReq.id].signed = true;
+    docState[currentReq.id].signatures = data.doc.signatures;
+    renderExistingSignatures(data.doc.signatures);
+    renderRequirementList(requirements);
+    updateStats();
+    clearSignature();
+    showToast(`Firma de ${name} aplicada correctamente`, 'success');
+  } catch(e) {
+    showToast('Error al aplicar firma', 'error');
+  }
+}
+
+function renderExistingSignatures(sigs) {
+  const container = document.getElementById('existingSigs');
+  if (!sigs || sigs.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+  container.innerHTML = `<h3 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray-500);margin-bottom:10px;">Firmas Aplicadas (${sigs.length})</h3>`;
+  sigs.forEach(sig => {
+    const card = document.createElement('div');
+    card.className = 'sig-card';
+    card.innerHTML = `
+      <div class="sig-card-header">
+        <span class="sig-check">✅</span>
+        <div>
+          <div class="sig-name">${sig.signerName}</div>
+          <div class="sig-meta">${sig.signerRole} · RUT: ${sig.signerRut}</div>
+          <div class="sig-meta">${new Date(sig.timestamp).toLocaleString('es-CL')}</div>
+        </div>
+      </div>
+      ${sig.signatureData ? `<img class="sig-img" src="${sig.signatureData}" alt="Firma" />` : ''}
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ─── File Upload ──────────────────────────────────────────────────────────────
+function setupDragDrop() {
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    uploadFilesFromList(e.dataTransfer.files);
+  });
+}
+
+function uploadFiles(event) {
+  uploadFilesFromList(event.target.files);
+}
+
+async function uploadFilesFromList(files) {
+  for (const file of files) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('requirementId', currentReq?.id || '');
+    formData.append('year', (new Date().getFullYear() - 1).toString());
+    try {
+      const res = await fetch(`${API}/api/references/upload`, { method: 'POST', body: formData });
+      const data = await res.json();
+      referenceFiles.push(data);
+      renderReferenceFiles();
+      showToast(`Archivo "${file.name}" cargado`, 'success');
+    } catch(e) {
+      showToast(`Error al cargar "${file.name}"`, 'error');
+    }
+  }
+}
+
+function renderReferenceFiles() {
+  const list = document.getElementById('refFileList');
+  if (referenceFiles.length === 0) {
+    list.innerHTML = '<p style="font-size:12px;color:var(--gray-400);text-align:center;padding:20px;">No hay documentos de referencia cargados</p>';
+    return;
+  }
+  const icons = { pdf: '📄', doc: '📝', docx: '📝', xls: '📊', xlsx: '📊', txt: '📃' };
+  list.innerHTML = referenceFiles.map(f => {
+    const ext = f.originalName.split('.').pop().toLowerCase();
+    const icon = icons[ext] || '📎';
+    const size = (f.size / 1024).toFixed(1);
+    return `
+      <div class="ref-file-item">
+        <span class="ref-file-icon">${icon}</span>
+        <div class="ref-file-info">
+          <div class="ref-file-name">${f.originalName}</div>
+          <div class="ref-file-meta">${size} KB · Año ${f.year}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── Org Modal ────────────────────────────────────────────────────────────────
+function openOrgModal() {
+  document.getElementById('orgModal').classList.add('open');
+}
+function closeOrgModal() {
+  document.getElementById('orgModal').classList.remove('open');
+}
+function saveOrgData() {
+  orgData = {
+    NOMBRE_EMPRESA: document.getElementById('orgName').value,
+    RUT_EMPRESA: document.getElementById('orgRut').value,
+    AÑO: document.getElementById('orgYear').value,
+    NOMBRE_RESPONSABLE: document.getElementById('orgResponsable').value,
+    GERENTE: document.getElementById('orgGerente').value,
+    MUTUALIDAD: document.getElementById('orgMutualidad').value,
+    RUBRO: document.getElementById('orgRubro').value,
+    DIRECCION: document.getElementById('orgDireccion').value,
+  };
+  localStorage.setItem('iso45001_org', JSON.stringify(orgData));
+  updateOrgBadge();
+  closeOrgModal();
+  showToast('Datos de organización guardados', 'success');
+}
+function updateOrgBadge() {
+  const badge = document.getElementById('orgNameBadge');
+  badge.textContent = orgData.NOMBRE_EMPRESA || 'Sin organización';
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+// Close modal on overlay click
+document.getElementById('orgModal').addEventListener('click', function(e) {
+  if (e.target === this) closeOrgModal();
+});
+</script>
+</body>
+</html>
