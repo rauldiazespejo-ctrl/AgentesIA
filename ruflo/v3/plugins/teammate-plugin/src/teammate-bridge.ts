@@ -251,6 +251,7 @@ export class TeammateBridge extends EventEmitter {
 
   private activeTeams: Map<string, TeamState> = new Map();
   private mailboxPollers: Map<string, NodeJS.Timeout> = new Map();
+  private mailboxLocks: Map<string, Promise<void>> = new Map();
   private memoryPersistTimers: Map<string, NodeJS.Timeout> = new Map();
   private teammateMemories: Map<string, TeammateMemory> = new Map();
 
@@ -1169,6 +1170,29 @@ export class TeammateBridge extends EventEmitter {
     return fullMessage;
   }
 
+  private async acquireMailboxLock<T>(mailboxPath: string, operation: () => Promise<T>): Promise<T> {
+    const currentLock = this.mailboxLocks.get(mailboxPath) ?? Promise.resolve();
+
+    let releaseLock: () => void;
+    const nextLock = new Promise<void>(resolve => {
+      releaseLock = resolve;
+    });
+
+    const tailPromise = currentLock.then(() => nextLock);
+    this.mailboxLocks.set(mailboxPath, tailPromise);
+
+    try {
+      await currentLock;
+      return await operation();
+    } finally {
+      releaseLock!();
+      // Clean up if we are the last lock in the queue
+      if (this.mailboxLocks.get(mailboxPath) === tailPromise) {
+        this.mailboxLocks.delete(mailboxPath);
+      }
+    }
+  }
+
   /**
    * Read messages from mailbox
    */
@@ -1181,26 +1205,33 @@ export class TeammateBridge extends EventEmitter {
 
     const mailboxPath = this.getMailboxPath(validatedTeam, validatedTeammate);
 
-    try {
-      if (!fs.existsSync(mailboxPath)) {
+    return this.acquireMailboxLock(mailboxPath, async () => {
+      try {
+        let content: string;
+        try {
+          content = await fs.promises.readFile(mailboxPath, 'utf-8');
+        } catch (err: any) {
+          if (err.code === 'ENOENT') {
+            return [];
+          }
+          throw err;
+        }
+
+        // Security: Use safe JSON parsing
+        const messages = safeJSONParse<MailboxMessage[]>(content);
+
+        // Clear mailbox after reading
+        await fs.promises.writeFile(mailboxPath, '[]', 'utf-8');
+
+        // Parse dates
+        return messages.map(m => ({
+          ...m,
+          timestamp: new Date(m.timestamp),
+        }));
+      } catch {
         return [];
       }
-
-      const content = fs.readFileSync(mailboxPath, 'utf-8');
-      // Security: Use safe JSON parsing
-      const messages = safeJSONParse<MailboxMessage[]>(content);
-
-      // Clear mailbox after reading
-      fs.writeFileSync(mailboxPath, '[]', 'utf-8');
-
-      // Parse dates
-      return messages.map(m => ({
-        ...m,
-        timestamp: new Date(m.timestamp),
-      }));
-    } catch {
-      return [];
-    }
+    });
   }
 
   // ==========================================================================
@@ -2152,30 +2183,33 @@ export class TeammateBridge extends EventEmitter {
     const mailboxPath = this.getMailboxPath(teamName, teammateId);
     ensureDirectory(path.dirname(mailboxPath));
 
-    let messages: MailboxMessage[] = [];
+    await this.acquireMailboxLock(mailboxPath, async () => {
+      let messages: MailboxMessage[] = [];
 
-    if (fs.existsSync(mailboxPath)) {
       try {
-        const content = fs.readFileSync(mailboxPath, 'utf-8');
+        const content = await fs.promises.readFile(mailboxPath, 'utf-8');
         // Security: Use safe JSON parsing
         messages = safeJSONParse<MailboxMessage[]>(content);
-      } catch {
-        messages = [];
+      } catch (err: any) {
+        if (err.code !== 'ENOENT') {
+          // If the file exists but we fail to parse, start fresh
+          messages = [];
+        }
       }
-    }
 
-    // Check mailbox size limit
-    if (messages.length >= this.config.mailbox.maxMessages) {
-      // Remove oldest messages
-      messages = messages.slice(-Math.floor(this.config.mailbox.maxMessages * 0.9));
-    }
+      // Check mailbox size limit
+      if (messages.length >= this.config.mailbox.maxMessages) {
+        // Remove oldest messages
+        messages = messages.slice(-Math.floor(this.config.mailbox.maxMessages * 0.9));
+      }
 
-    messages.push(message);
+      messages.push(message);
 
-    // Security: Write with restricted permissions (owner read/write only)
-    fs.writeFileSync(mailboxPath, JSON.stringify(messages, null, 2), {
-      encoding: 'utf-8',
-      mode: 0o600,
+      // Security: Write with restricted permissions (owner read/write only)
+      await fs.promises.writeFile(mailboxPath, JSON.stringify(messages, null, 2), {
+        encoding: 'utf-8',
+        mode: 0o600,
+      });
     });
   }
 
